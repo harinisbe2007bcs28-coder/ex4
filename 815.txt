@@ -1,0 +1,80 @@
+#include <stdlib.h>
+#include <string.h>
+
+#define MAX_STOPS 1000000
+
+int numBusesToDestination(int** routes, int routesSize, int* routesColSize, int source, int target) {
+    if (source == target) {
+        return 0;
+    }
+
+    int* stop_to_buses_head = (int*)malloc(MAX_STOPS * sizeof(int));
+    int* stop_to_buses_next = (int*)malloc(100005 * sizeof(int));
+    int* stop_to_buses_val = (int*)malloc(100005 * sizeof(int));
+    int edge_idx = 0;
+
+    for (int i = 0; i < MAX_STOPS; i++) {
+        stop_to_buses_head[i] = -1;
+    }
+
+    for (int bus = 0; bus < routesSize; bus++) {
+        for (int j = 0; j < routesColSize[bus]; j++) {
+            int stop = routes[bus][j];
+            stop_to_buses_val[edge_idx] = bus;
+            stop_to_buses_next[edge_idx] = stop_to_buses_head[stop];
+            stop_to_buses_head[stop] = edge_idx++;
+        }
+    }
+
+    int* queue = (int*)malloc(MAX_STOPS * sizeof(int));
+    int head = 0, tail = 0;
+
+    char* visited_buses = (char*)calloc(routesSize, sizeof(char));
+    char* visited_stops = (char*)calloc(MAX_STOPS, sizeof(char));
+
+    queue[tail++] = source;
+    visited_stops[source] = 1;
+    int buses_taken = 0;
+
+    while (head < tail) {
+        int level_size = tail - head;
+        buses_taken++;
+
+        for (int i = 0; i < level_size; i++) {
+            int current_stop = queue[head++];
+
+            for (int e = stop_to_buses_head[current_stop]; e != -1; e = stop_to_buses_next[e]) {
+                int bus = stop_to_buses_val[e];
+                if (visited_buses[bus]) {
+                    continue;
+                }
+                visited_buses[bus] = 1;
+
+                for (int j = 0; j < routesColSize[bus]; j++) {
+                    int next_stop = routes[bus][j];
+                    if (next_stop == target) {
+                        free(stop_to_buses_head);
+                        free(stop_to_buses_next);
+                        free(stop_to_buses_val);
+                        free(queue);
+                        free(visited_buses);
+                        free(visited_stops);
+                        return buses_taken;
+                    }
+                    if (!visited_stops[next_stop]) {
+                        visited_stops[next_stop] = 1;
+                        queue[tail++] = next_stop;
+                    }
+                }
+            }
+        }
+    }
+
+    free(stop_to_buses_head);
+    free(stop_to_buses_next);
+    free(stop_to_buses_val);
+    free(queue);
+    free(visited_buses);
+    free(visited_stops);
+    return -1;
+}
