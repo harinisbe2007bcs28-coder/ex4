@@ -1,0 +1,69 @@
+#include <stdlib.h>
+#include <math.h>
+#include <limits.h>
+
+int minimumEffortPath(int** heights, int heightsSize, int* heightsColSize) {
+    int rows = heightsSize;
+    int cols = heightsColSize[0];
+    
+    int** effort = (int**)malloc(rows * sizeof(int*));
+    int** visited = (int**)malloc(rows * sizeof(int*));
+    for (int i = 0; i < rows; i++) {
+        effort[i] = (int*)malloc(cols * sizeof(int));
+        visited[i] = (int*)malloc(cols * sizeof(int));
+        for (int j = 0; j < cols; j++) {
+            effort[i][j] = INT_MAX;
+            visited[i][j] = 0;
+        }
+    }
+    
+    effort[0][0] = 0;
+    
+    int dirs[4][2] = {{0, 1}, {1, 0}, {0, -1}, {-1, 0}};
+    
+    while (1) {
+        int r = -1, c = -1;
+        int min_effort = INT_MAX;
+        
+        for (int i = 0; i < rows; i++) {
+            for (int j = 0; j < cols; j++) {
+                if (!visited[i][j] && effort[i][j] < min_effort) {
+                    min_effort = effort[i][j];
+                    r = i;
+                    c = j;
+                }
+            }
+        }
+        
+        if (r == -1 || (r == rows - 1 && c == cols - 1)) {
+            break;
+        }
+        
+        visited[r][c] = 1;
+        
+        for (int i = 0; i < 4; i++) {
+            int nr = r + dirs[i][0];
+            int nc = c + dirs[i][1];
+            
+            if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && !visited[nr][nc]) {
+                int current_edge_effort = abs(heights[r][c] - heights[nr][nc]);
+                int max_effort_to_next = (effort[r][c] > current_edge_effort) ? effort[r][c] : current_edge_effort;
+                
+                if (max_effort_to_next < effort[nr][nc]) {
+                    effort[nr][nc] = max_effort_to_next;
+                }
+            }
+        }
+    }
+    
+    int final_result = effort[rows - 1][cols - 1];
+    
+    for (int i = 0; i < rows; i++) {
+        free(effort[i]);
+        free(visited[i]);
+    }
+    free(effort);
+    free(visited);
+    
+    return final_result;
+}
